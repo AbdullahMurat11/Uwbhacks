@@ -12,7 +12,7 @@ const PROMPTS = [
 ]
 
 export default function DailyCheckin() {
-  const [phase, setPhase] = useState('idle')   // idle | recording | thinking | done
+  const [phase, setPhase] = useState('idle')
   const [checkins, setCheckins] = useState([])
   const [latest, setLatest] = useState(null)
   const [showHistory, setShowHistory] = useState(false)
@@ -36,7 +36,6 @@ export default function DailyCheckin() {
     setTranscript('')
     chunksRef.current = []
 
-    // Audio recording
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const mr = new MediaRecorder(stream)
@@ -47,7 +46,6 @@ export default function DailyCheckin() {
       console.warn('Mic access denied:', e.message)
     }
 
-    // Speech recognition
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     if (SR) {
       const rec = new SR()
@@ -68,11 +66,8 @@ export default function DailyCheckin() {
 
   const stopRecording = async () => {
     setPhase('thinking')
-
-    // Stop speech recognition
     recognitionRef.current?.stop()
 
-    // Stop audio recording
     let audioBlob = null
     if (mediaRef.current) {
       const { recorder, stream } = mediaRef.current
@@ -85,7 +80,6 @@ export default function DailyCheckin() {
 
     const text = transcript || 'I checked in today.'
 
-    // Analyze with Gemini
     let analysis = { mood: 'checked in', response: "Thank you for checking in. Every day you show up counts.", affirmation: "You're doing better than you think." }
     try {
       const res = await fetch('http://localhost:3001/api/gemini/daily-checkin', {
@@ -98,7 +92,6 @@ export default function DailyCheckin() {
       console.warn('Checkin analysis failed:', e.message)
     }
 
-    // Save to IndexedDB
     const entry = {
       audioBlob,
       transcript: text,
@@ -109,7 +102,6 @@ export default function DailyCheckin() {
     }
     await saveCheckin(entry)
 
-    // ElevenLabs speaks back
     try {
       await playVoiceMessage(analysis.response, primaryVoiceId)
     } catch (e) {
@@ -129,20 +121,21 @@ export default function DailyCheckin() {
   })
 
   return (
-    <div className="bg-stone-900 border border-white/[0.06] rounded-2xl overflow-hidden">
+    <div className="glass-card overflow-hidden fade-in" style={{ animationDelay: '0.05s' }}>
       <div className="p-5 pb-0">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-stone-400 text-xs uppercase tracking-widest font-medium">Daily check-in</p>
+            <p className="text-stone-300 text-sm font-medium">Daily check-in</p>
             {todayEntry && (
-              <p className="text-emerald-400 text-xs mt-0.5 flex items-center gap-1">
-                <CheckIcon size={12} className="text-emerald-400" /> Done today · {todayEntry.mood}
+              <p className="text-emerald-400 text-xs mt-1 flex items-center gap-1.5">
+                <CheckIcon size={12} className="text-emerald-400" />
+                Done today · {todayEntry.mood}
               </p>
             )}
           </div>
           {checkins.length > 0 && (
             <button onClick={() => setShowHistory(!showHistory)}
-              className="text-stone-500 hover:text-stone-300 text-xs transition-colors">
+              className="text-stone-500 hover:text-stone-300 text-xs transition-colors duration-200 px-2 py-1 rounded-lg hover:bg-white/[0.03]">
               {showHistory ? 'Hide' : `History (${checkins.length})`}
             </button>
           )}
@@ -151,20 +144,20 @@ export default function DailyCheckin() {
         {phase === 'idle' && !todayEntry && (
           <div className="flex items-center gap-4 pb-5">
             <div className="flex-1">
-              <p className="text-white text-sm font-medium">{todayPrompt}</p>
-              <p className="text-stone-500 text-xs mt-0.5">Tap and speak — Ember will respond</p>
+              <p className="text-white text-sm font-medium mb-1">{todayPrompt}</p>
+              <p className="text-stone-500 text-xs">Tap and speak — Ember will respond</p>
             </div>
             <button onClick={startRecording}
-              className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center hover:bg-amber-500/20 transition-all active:scale-95 shrink-0">
-              <MicIcon size={20} className="text-amber-400" />
+              className="group w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/30 flex items-center justify-center hover:from-amber-500/30 hover:to-orange-500/20 transition-all duration-300 active:scale-95 shrink-0">
+              <MicIcon size={22} className="text-amber-400 group-hover:scale-110 transition-transform" />
             </button>
           </div>
         )}
 
         {phase === 'idle' && todayEntry && (
           <div className="pb-5">
-            <div className="bg-stone-800/60 rounded-xl p-4">
-              <p className="text-stone-300 text-sm italic mb-2">"{todayEntry.response}"</p>
+            <div className="bg-white/[0.02] rounded-xl p-4 border border-white/[0.04]">
+              <p className="text-stone-300 text-sm italic mb-2">&ldquo;{todayEntry.response}&rdquo;</p>
               <p className="text-amber-400 text-xs font-medium">{todayEntry.affirmation}</p>
             </div>
           </div>
@@ -174,46 +167,53 @@ export default function DailyCheckin() {
           <div className="flex items-center gap-4 pb-5">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                <p className="text-white text-sm font-medium">Listening…</p>
+                <div className="relative">
+                  <div className="absolute inset-0 bg-red-500 rounded-full animate-ping opacity-50" />
+                  <div className="relative w-2.5 h-2.5 rounded-full bg-red-500" />
+                </div>
+                <p className="text-white text-sm font-medium">Listening...</p>
               </div>
               {transcript && (
-                <p className="text-stone-400 text-xs italic truncate">"{transcript}"</p>
+                <p className="text-stone-400 text-xs italic truncate">&ldquo;{transcript}&rdquo;</p>
               )}
             </div>
             <button onClick={stopRecording}
-              className="w-12 h-12 rounded-full bg-red-500/20 border border-red-500/40 flex items-center justify-center hover:bg-red-500/30 transition-all shrink-0">
-              <div className="w-4 h-4 rounded-sm bg-red-400" />
+              className="w-14 h-14 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center hover:bg-red-500/30 transition-all shrink-0">
+              <div className="w-5 h-5 rounded-md bg-red-400" />
             </button>
           </div>
         )}
 
         {phase === 'thinking' && (
           <div className="flex items-center gap-3 pb-5">
-            <WaveformIcon size={20} className="text-amber-400 animate-pulse" />
-            <p className="text-stone-400 text-sm">Ember is listening…</p>
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+              <WaveformIcon size={18} className="text-amber-400 animate-pulse" />
+            </div>
+            <p className="text-stone-400 text-sm">Ember is listening...</p>
           </div>
         )}
 
         {phase === 'done' && (
           <div className="pb-5 flex items-center gap-3">
-            <CheckIcon size={20} className="text-emerald-400" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+              <CheckIcon size={18} className="text-emerald-400" />
+            </div>
             <p className="text-emerald-400 text-sm font-medium">Check-in saved</p>
           </div>
         )}
       </div>
 
       {showHistory && checkins.length > 0 && (
-        <div className="border-t border-white/[0.06] divide-y divide-white/[0.04] max-h-72 overflow-y-auto">
+        <div className="border-t border-white/[0.04] divide-y divide-white/[0.04] max-h-72 overflow-y-auto">
           {checkins.map((c, i) => {
             const d = new Date(c.ts)
             const isToday = d.toDateString() === new Date().toDateString()
             const audioUrl = c.audioBlob ? URL.createObjectURL(c.audioBlob) : null
 
             return (
-              <div key={i} className="px-5 py-3 flex items-start gap-3">
+              <div key={i} className="px-5 py-4 flex items-start gap-3 hover:bg-white/[0.01] transition-colors">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
+                  <div className="flex items-center gap-2 mb-1">
                     <span className="text-stone-300 text-xs font-medium">
                       {isToday ? 'Today' : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
                     </span>
@@ -222,14 +222,14 @@ export default function DailyCheckin() {
                     )}
                   </div>
                   {c.transcript && (
-                    <p className="text-stone-500 text-xs italic truncate">"{c.transcript}"</p>
+                    <p className="text-stone-500 text-xs italic truncate">&ldquo;{c.transcript}&rdquo;</p>
                   )}
                   {c.affirmation && (
-                    <p className="text-amber-500/70 text-xs mt-0.5">{c.affirmation}</p>
+                    <p className="text-amber-500/70 text-xs mt-1">{c.affirmation}</p>
                   )}
                 </div>
                 {audioUrl && (
-                  <audio src={audioUrl} controls className="h-7 shrink-0" style={{ width: 80 }} />
+                  <audio src={audioUrl} controls className="h-7 shrink-0 rounded" style={{ width: 80 }} />
                 )}
               </div>
             )

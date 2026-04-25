@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useEmberStore } from '../store/emberStore'
 import { getSocket, disconnectSocket } from '../services/socket'
 import Layout from '../components/Layout'
-import { MicIcon, WaveformIcon, HeartIcon, AlertIcon, CheckIcon } from '../components/Icons'
+import { MicIcon, WaveformIcon, HeartIcon, AlertIcon, CheckIcon, SparkleIcon } from '../components/Icons'
 
 const PHASE = {
   IDLE: 'idle',
@@ -32,7 +32,6 @@ export default function PeerConnect() {
     mySocketId.current = sock.id
 
     sock.on('connect', () => { mySocketId.current = sock.id })
-
     sock.on('peer:waiting', () => setPhase(PHASE.WAITING))
     sock.on('peer:cancelled', () => setPhase(PHASE.IDLE))
 
@@ -148,35 +147,53 @@ export default function PeerConnect() {
     <Layout>
       <div className="flex flex-col gap-6 max-w-xl">
 
-        <div>
-          <h1 className="text-3xl font-black mb-1">Peer Connect</h1>
-          <p className="text-stone-500 text-sm">Talk anonymously with someone in recovery right now.</p>
+        <div className="fade-in">
+          <h1 className="text-3xl md:text-4xl font-black mb-2 text-balance">Peer Connect</h1>
+          <p className="text-stone-500 text-sm md:text-base">Talk anonymously with someone in recovery right now.</p>
         </div>
 
         {/* IDLE */}
         {phase === PHASE.IDLE && (
-          <div className="bg-stone-900 border border-white/[0.06] rounded-2xl p-8 flex flex-col items-center gap-5 text-center">
-            <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-              <HeartIcon size={36} className="text-emerald-400" />
+          <div className="glass-card p-8 flex flex-col items-center gap-6 text-center fade-in glow-emerald">
+            <div className="relative">
+              <div className="absolute inset-0 bg-emerald-500/20 blur-2xl rounded-full" />
+              <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-center">
+                <HeartIcon size={40} className="text-emerald-400" />
+              </div>
             </div>
             <div>
-              <h2 className="text-white text-xl font-bold mb-2">You're not alone in this.</h2>
+              <h2 className="text-white text-xl font-bold mb-2">You&apos;re not alone in this.</h2>
               <p className="text-stone-400 text-sm leading-relaxed max-w-xs">
                 Connect with someone else fighting the same battle right now.
                 Both of you stay completely anonymous. Text or voice — your choice.
               </p>
             </div>
-            <div className="bg-stone-800 border border-white/[0.06] rounded-xl p-4 w-full text-left">
-              <p className="text-stone-500 text-xs uppercase tracking-widest font-medium mb-2">Community rules</p>
-              <ul className="text-stone-400 text-xs space-y-1">
-                <li>· Stay anonymous — no real names, numbers, or addresses</li>
-                <li>· Be kind — you're both going through something hard</li>
-                <li>· Either of you can end the session at any time</li>
-                <li>· Gemini monitors for safety — violations end the chat immediately</li>
+            <div className="glass-card p-4 w-full text-left">
+              <div className="flex items-center gap-2 mb-3">
+                <SparkleIcon size={12} className="text-stone-500" />
+                <p className="text-stone-400 text-xs uppercase tracking-widest font-medium">Community rules</p>
+              </div>
+              <ul className="text-stone-500 text-xs space-y-1.5">
+                <li className="flex items-start gap-2">
+                  <span className="text-stone-600">·</span>
+                  Stay anonymous — no real names, numbers, or addresses
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-stone-600">·</span>
+                  Be kind — you&apos;re both going through something hard
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-stone-600">·</span>
+                  Either of you can end the session at any time
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-stone-600">·</span>
+                  Gemini monitors for safety — violations end the chat
+                </li>
               </ul>
             </div>
             <button onClick={findPeer}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all">
+              className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] text-white font-bold py-4 rounded-2xl transition-all duration-300 shadow-lg shadow-emerald-500/20 btn-lift">
               Find someone to talk to
             </button>
           </div>
@@ -184,19 +201,19 @@ export default function PeerConnect() {
 
         {/* WAITING */}
         {phase === PHASE.WAITING && (
-          <div className="bg-stone-900 border border-white/[0.06] rounded-2xl p-10 flex flex-col items-center gap-5 text-center">
+          <div className="glass-card p-10 flex flex-col items-center gap-6 text-center fade-in">
             <div className="relative">
-              <div className="absolute inset-0 rounded-full border-2 border-emerald-400/30 animate-ping" />
-              <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
-                <WaveformIcon size={36} className="text-emerald-400 animate-pulse" />
+              <div className="pulse-ring" />
+              <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/30 flex items-center justify-center">
+                <WaveformIcon size={40} className="text-emerald-400 animate-pulse" />
               </div>
             </div>
             <div>
-              <h2 className="text-white font-bold text-lg mb-1">Looking for someone…</h2>
-              <p className="text-stone-500 text-sm">You'll be matched with whoever else is waiting right now.</p>
+              <h2 className="text-white font-bold text-lg mb-2">Looking for someone...</h2>
+              <p className="text-stone-500 text-sm">You&apos;ll be matched with whoever else is waiting right now.</p>
             </div>
             <button onClick={cancelWait}
-              className="text-stone-600 hover:text-stone-400 text-sm transition-colors">
+              className="text-stone-600 hover:text-stone-400 text-sm transition-colors duration-200 px-4 py-2 rounded-lg hover:bg-white/[0.03]">
               Cancel
             </button>
           </div>
@@ -204,42 +221,49 @@ export default function PeerConnect() {
 
         {/* CONNECTED */}
         {phase === PHASE.CONNECTED && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 fade-in">
             {/* Header bar */}
-            <div className="flex items-center justify-between bg-emerald-900/20 border border-emerald-900/30 rounded-xl px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="flex items-center justify-between glass-card border-emerald-500/20 px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-emerald-500 rounded-full animate-ping opacity-30" />
+                  <div className="relative w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                </div>
                 <span className="text-emerald-400 text-sm font-medium">Anonymous peer connected</span>
               </div>
               <button onClick={endSession}
-                className="text-stone-600 hover:text-red-400 text-xs transition-colors font-medium">
+                className="text-stone-600 hover:text-red-400 text-xs transition-colors duration-200 font-medium px-3 py-1.5 rounded-lg hover:bg-red-500/10">
                 End session
               </button>
             </div>
 
             {/* Moderation warning */}
             {modWarning && (
-              <div className="bg-red-900/20 border border-red-500/30 rounded-xl px-4 py-3 flex items-center gap-2">
+              <div className="flex items-center gap-3 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 slide-up">
                 <AlertIcon size={16} className="text-red-400 shrink-0" />
                 <p className="text-red-300 text-sm">{modWarning}</p>
               </div>
             )}
 
             {/* Message area */}
-            <div className="bg-stone-900 border border-white/[0.06] rounded-2xl p-4 min-h-[320px] max-h-[420px] overflow-y-auto flex flex-col gap-2">
+            <div className="glass-card p-4 min-h-[320px] max-h-[420px] overflow-y-auto flex flex-col gap-2.5">
               {messages.map((msg, i) => {
                 if (msg.system) {
                   return (
                     <div key={i} className="text-center py-3">
-                      <span className="text-stone-600 text-xs bg-stone-800 px-3 py-1 rounded-full">{msg.text}</span>
+                      <span className="text-stone-600 text-xs bg-white/[0.03] px-4 py-1.5 rounded-full">{msg.text}</span>
                     </div>
                   )
                 }
                 if (msg.audio) {
                   return (
                     <div key={i} className={`flex ${msg.mine ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`rounded-2xl px-3 py-2 max-w-[80%] ${msg.mine ? 'bg-amber-500/20 border border-amber-500/30' : 'bg-stone-800 border border-white/[0.06]'}`}>
-                        <p className="text-stone-500 text-xs mb-1">{msg.mine ? 'You' : 'Peer'} · voice</p>
+                      <div className={`rounded-2xl px-4 py-3 max-w-[80%] ${
+                        msg.mine
+                          ? 'bg-gradient-to-r from-amber-500/20 to-orange-500/10 border border-amber-500/30'
+                          : 'bg-white/[0.03] border border-white/[0.06]'
+                      }`}>
+                        <p className="text-stone-500 text-xs mb-2">{msg.mine ? 'You' : 'Peer'} · voice</p>
                         <audio src={msg.audio} controls className="h-8" />
                       </div>
                     </div>
@@ -247,10 +271,10 @@ export default function PeerConnect() {
                 }
                 return (
                   <div key={i} className={`flex ${msg.mine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`rounded-2xl px-4 py-2.5 max-w-[80%] text-sm leading-relaxed
+                    <div className={`rounded-2xl px-4 py-3 max-w-[80%] text-sm leading-relaxed
                       ${msg.mine
-                        ? 'bg-amber-500/20 border border-amber-500/30 text-amber-50'
-                        : 'bg-stone-800 border border-white/[0.06] text-stone-200'}`}>
+                        ? 'bg-gradient-to-r from-amber-500/20 to-orange-500/10 border border-amber-500/30 text-amber-50'
+                        : 'bg-white/[0.03] border border-white/[0.06] text-stone-200'}`}>
                       {msg.text}
                     </div>
                   </div>
@@ -264,11 +288,11 @@ export default function PeerConnect() {
               <input
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder="Say something…"
-                className="flex-1 bg-stone-900 border border-white/[0.08] rounded-xl px-4 py-3 text-white placeholder-stone-600 focus:outline-none focus:border-amber-500/40 text-sm"
+                placeholder="Say something..."
+                className="flex-1 bg-white/[0.03] border border-white/[0.08] rounded-xl px-4 py-3.5 text-white placeholder-stone-600 input-focus text-sm"
               />
               <button type="submit"
-                className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-3 rounded-xl transition-all disabled:opacity-40"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-bold px-5 py-3.5 rounded-xl transition-all duration-200 disabled:opacity-40"
                 disabled={!input.trim()}>
                 Send
               </button>
@@ -278,10 +302,10 @@ export default function PeerConnect() {
                 onMouseUp={stopVoice}
                 onTouchStart={startVoice}
                 onTouchEnd={stopVoice}
-                className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all shrink-0
+                className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-200 shrink-0
                   ${isRecording
                     ? 'bg-red-500/20 border-2 border-red-500/50'
-                    : 'bg-stone-800 border border-white/[0.08] hover:border-white/20'}`}>
+                    : 'bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.12]'}`}>
                 <MicIcon size={18} className={isRecording ? 'text-red-400' : 'text-stone-400'} />
               </button>
             </form>
@@ -291,25 +315,25 @@ export default function PeerConnect() {
 
         {/* ENDED */}
         {phase === PHASE.ENDED && (
-          <div className="bg-stone-900 border border-white/[0.06] rounded-2xl p-8 flex flex-col items-center gap-5 text-center">
-            <div className="w-16 h-16 rounded-full bg-stone-800 border border-stone-700 flex items-center justify-center">
-              <CheckIcon size={28} className="text-stone-400" />
+          <div className="glass-card p-8 flex flex-col items-center gap-6 text-center fade-in">
+            <div className="w-20 h-20 rounded-full bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
+              <CheckIcon size={32} className="text-stone-400" />
             </div>
             <div>
               <h2 className="text-white text-xl font-bold mb-2">Session over.</h2>
               <p className="text-stone-400 text-sm">{endReason}</p>
             </div>
-            <div className="bg-amber-950/40 border border-amber-900/30 rounded-xl p-4 w-full text-left">
+            <div className="glass-card border-amber-500/20 p-5 w-full text-left">
               <p className="text-stone-300 text-sm leading-relaxed">
                 Reaching out takes strength. Whatever was shared here, it mattered.
               </p>
             </div>
             <button onClick={findPeer}
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl transition-all">
+              className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold py-4 rounded-2xl transition-all duration-300 shadow-lg shadow-emerald-500/20">
               Talk to someone else
             </button>
             <button onClick={() => setPhase(PHASE.IDLE)}
-              className="text-stone-600 hover:text-stone-400 text-sm transition-colors">
+              className="text-stone-600 hover:text-stone-400 text-sm transition-colors duration-200">
               Back to waiting room
             </button>
           </div>

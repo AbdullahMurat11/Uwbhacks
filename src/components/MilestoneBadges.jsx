@@ -1,12 +1,13 @@
 import { useEmberStore } from '../store/emberStore'
+import { TrophyIcon } from './Icons'
 
 const MILESTONES = [
-  { days: 1,   emoji: '🌱', label: 'First Spark',  color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
-  { days: 3,   emoji: '🔥', label: '3-Day Flame',  color: 'text-amber-400',   bg: 'bg-amber-500/10 border-amber-500/20'   },
-  { days: 7,   emoji: '⚡', label: 'One Week',      color: 'text-yellow-400',  bg: 'bg-yellow-500/10 border-yellow-500/20'  },
-  { days: 14,  emoji: '🌙', label: 'Two Weeks',     color: 'text-blue-400',    bg: 'bg-blue-500/10 border-blue-500/20'      },
-  { days: 30,  emoji: '💎', label: 'One Month',     color: 'text-cyan-400',    bg: 'bg-cyan-500/10 border-cyan-500/20'      },
-  { days: 100, emoji: '👑', label: '100 Days',      color: 'text-purple-400',  bg: 'bg-purple-500/10 border-purple-500/20'  },
+  { days: 1,   emoji: '🌱', label: 'First Spark',  color: 'text-emerald-400', bg: 'from-emerald-500/20 to-emerald-500/5', border: 'border-emerald-500/30' },
+  { days: 3,   emoji: '🔥', label: '3-Day Flame',  color: 'text-amber-400',   bg: 'from-amber-500/20 to-amber-500/5', border: 'border-amber-500/30' },
+  { days: 7,   emoji: '⚡', label: 'One Week',     color: 'text-yellow-400',  bg: 'from-yellow-500/20 to-yellow-500/5', border: 'border-yellow-500/30' },
+  { days: 14,  emoji: '🌙', label: 'Two Weeks',    color: 'text-blue-400',    bg: 'from-blue-500/20 to-blue-500/5', border: 'border-blue-500/30' },
+  { days: 30,  emoji: '💎', label: 'One Month',    color: 'text-cyan-400',    bg: 'from-cyan-500/20 to-cyan-500/5', border: 'border-cyan-500/30' },
+  { days: 100, emoji: '👑', label: '100 Days',     color: 'text-violet-400',  bg: 'from-violet-500/20 to-violet-500/5', border: 'border-violet-500/30' },
 ]
 
 export default function MilestoneBadges() {
@@ -14,35 +15,47 @@ export default function MilestoneBadges() {
   const next = MILESTONES.find(m => dayCount < m.days)
 
   return (
-    <div className="bg-stone-900 border border-white/5 rounded-2xl p-6">
-      <p className="text-stone-400 text-xs uppercase tracking-widest font-medium mb-5">Milestones</p>
+    <div className="glass-card p-5 card-hover">
+      <div className="flex items-center gap-2 mb-5">
+        <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+          <TrophyIcon size={14} className="text-violet-400" />
+        </div>
+        <p className="text-stone-300 text-sm font-medium">Milestones</p>
+      </div>
 
       <div className="grid grid-cols-3 gap-2 mb-5">
         {MILESTONES.map(m => {
           const earned = dayCount >= m.days
           return (
             <div key={m.days}
-              className={`flex flex-col items-center gap-1 p-3 rounded-xl border transition-all
-                ${earned ? `${m.bg} border` : 'bg-stone-800/40 border-transparent opacity-40 grayscale'}`}>
-              <span className="text-2xl">{m.emoji}</span>
-              <p className={`text-xs font-semibold text-center leading-tight ${earned ? m.color : 'text-stone-500'}`}>
+              className={`relative flex flex-col items-center gap-1 p-3 rounded-xl border transition-all duration-300 overflow-hidden
+                ${earned
+                  ? `bg-gradient-to-br ${m.bg} ${m.border}`
+                  : 'bg-white/[0.02] border-white/[0.04] opacity-40 grayscale'}`}>
+              {earned && (
+                <div className="absolute inset-0 shimmer" />
+              )}
+              <span className="text-xl relative">{m.emoji}</span>
+              <p className={`text-[10px] font-semibold text-center leading-tight relative ${earned ? m.color : 'text-stone-500'}`}>
                 {m.label}
               </p>
-              <p className="text-stone-600 text-xs">Day {m.days}</p>
+              <p className="text-stone-600 text-[10px] relative">Day {m.days}</p>
             </div>
           )
         })}
       </div>
 
       {next && (
-        <div>
-          <div className="flex justify-between text-xs mb-1.5">
-            <span className="text-stone-400">Next: {next.emoji} {next.label}</span>
-            <span className="text-stone-500">{dayCount}/{next.days} days</span>
+        <div className="pt-4 border-t border-white/[0.04]">
+          <div className="flex justify-between text-xs mb-2">
+            <span className="text-stone-400 flex items-center gap-1.5">
+              Next: <span className="text-base -mt-0.5">{next.emoji}</span> {next.label}
+            </span>
+            <span className="text-stone-500 font-medium">{dayCount}/{next.days}</span>
           </div>
-          <div className="h-1.5 bg-stone-800 rounded-full overflow-hidden">
+          <div className="h-2 bg-white/[0.03] rounded-full overflow-hidden">
             <div
-              className="h-full bg-amber-500 rounded-full transition-all duration-700"
+              className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-700 ease-out"
               style={{ width: `${Math.min((dayCount / next.days) * 100, 100)}%` }}
             />
           </div>

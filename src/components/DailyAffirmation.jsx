@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { SparkleIcon } from './Icons'
 
 const QUOTES = [
   "Every craving you outlast makes the next one shorter.",
@@ -19,11 +20,20 @@ export default function DailyAffirmation() {
   const quote = useMemo(() => QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length], [])
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-amber-900/20 bg-gradient-to-r from-amber-950/50 to-stone-900 px-6 py-5 flex items-center gap-4">
-      <div className="text-2xl shrink-0">💬</div>
-      <div>
-        <p className="text-stone-400 text-xs uppercase tracking-widest mb-1">Today's truth</p>
-        <p className="text-stone-200 text-sm leading-relaxed italic">"{quote}"</p>
+    <div className="relative overflow-hidden rounded-2xl glass-card px-5 py-5 fade-in">
+      {/* Gradient accent */}
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-amber-500 to-orange-500 rounded-full" />
+
+      <div className="flex items-start gap-4 pl-3">
+        <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+          <SparkleIcon size={18} className="text-amber-400" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-stone-500 text-xs uppercase tracking-widest font-medium mb-2">Today&apos;s truth</p>
+          <p className="text-stone-200 text-sm md:text-base leading-relaxed italic text-balance">
+            &ldquo;{quote}&rdquo;
+          </p>
+        </div>
       </div>
     </div>
   )

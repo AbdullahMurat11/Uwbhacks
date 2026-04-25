@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useEmberStore } from '../store/emberStore'
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui'
-import { HomeIcon, ActivityIcon, PersonIcon, HeartIcon, FlameIcon } from './Icons'
+import { HomeIcon, ActivityIcon, PersonIcon, HeartIcon, FlameIcon, SparkleIcon } from './Icons'
 
 const NAV = [
   { to: '/home',     Icon: HomeIcon,     label: 'Home'    },
@@ -16,22 +16,36 @@ export default function Layout({ children }) {
   const { dayCount } = useEmberStore()
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex">
+    <div className="min-h-screen bg-[#060606] text-white flex">
+      {/* Ambient background */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-20 left-1/4 w-[600px] h-[600px] bg-amber-500/[0.03] rounded-full blur-[150px]" />
+        <div className="absolute bottom-20 right-1/4 w-[500px] h-[500px] bg-orange-500/[0.02] rounded-full blur-[120px]" />
+      </div>
 
-      <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-white/[0.06] px-3 py-6 fixed h-full">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-white/[0.04] px-4 py-6 fixed h-full bg-[#060606]/80 backdrop-blur-xl z-30">
         <div className="flex items-center gap-2.5 px-3 mb-10">
-          <FlameIcon size={22} className="text-amber-500" />
+          <div className="relative">
+            <div className="absolute inset-0 bg-amber-500/30 blur-lg rounded-full" />
+            <FlameIcon size={24} className="text-amber-500 relative" />
+          </div>
           <span className="font-black text-xl tracking-tight">Ember</span>
         </div>
 
-        <nav className="flex flex-col gap-0.5 flex-1">
+        <nav className="flex flex-col gap-1 flex-1">
           {NAV.map(({ to, Icon, label }) => (
             <NavLink key={to} to={to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
-                ${isActive ? 'bg-amber-500/10 text-amber-400' : 'text-stone-500 hover:text-white hover:bg-white/[0.04]'}`}>
+                `group flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
+                ${isActive
+                  ? 'bg-gradient-to-r from-amber-500/15 to-amber-500/5 text-amber-400 border border-amber-500/20'
+                  : 'text-stone-500 hover:text-white hover:bg-white/[0.04] border border-transparent'}`}>
               {({ isActive }) => (
-                <><Icon size={18} className={isActive ? 'text-amber-400' : 'text-stone-500'} />{label}</>
+                <>
+                  <Icon size={18} className={`transition-colors ${isActive ? 'text-amber-400' : 'text-stone-500 group-hover:text-stone-300'}`} />
+                  {label}
+                </>
               )}
             </NavLink>
           ))}
@@ -44,45 +58,81 @@ export default function Layout({ children }) {
               <p className="text-stone-300 text-sm font-medium truncate">{user.username}</p>
             </div>
           )}
-          <div className="px-3 py-3 rounded-xl bg-stone-900 border border-white/[0.06]">
-            <p className="text-stone-500 text-xs mb-1">Streak</p>
-            <p className="text-amber-400 font-black text-2xl leading-none">
-              {dayCount}<span className="text-stone-600 text-sm font-normal ml-1">days</span>
+
+          {/* Streak Card */}
+          <div className="relative overflow-hidden px-4 py-4 rounded-xl glass-card glow-amber">
+            <div className="absolute -right-4 -top-4 text-6xl opacity-10 pointer-events-none">🔥</div>
+            <div className="flex items-center gap-2 mb-1">
+              <SparkleIcon size={12} className="text-amber-500" />
+              <p className="text-stone-500 text-xs font-medium">Current Streak</p>
+            </div>
+            <p className="text-amber-400 font-black text-3xl leading-none">
+              {dayCount}
+              <span className="text-stone-600 text-sm font-normal ml-1.5">{dayCount === 1 ? 'day' : 'days'}</span>
             </p>
           </div>
-          <WalletMultiButton style={{ background: '#161616', fontSize: '12px', width: '100%', justifyContent: 'center', borderRadius: '12px' }} />
+
+          <WalletMultiButton style={{
+            background: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.06)',
+            fontSize: '12px',
+            width: '100%',
+            justifyContent: 'center',
+            borderRadius: '12px',
+            padding: '10px 16px',
+            fontWeight: '500',
+          }} />
+
           <button onClick={logout}
-            className="text-stone-700 hover:text-stone-400 text-xs py-1 transition-colors text-center">
+            className="text-stone-600 hover:text-stone-400 text-xs py-2 transition-colors duration-200 text-center hover:bg-white/[0.02] rounded-lg">
             Sign out
           </button>
         </div>
       </aside>
 
-      <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-b border-white/[0.06] px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <FlameIcon size={18} className="text-amber-500" />
+      {/* Mobile Header */}
+      <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-[#060606]/90 backdrop-blur-xl border-b border-white/[0.04] px-5 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="relative">
+            <div className="absolute inset-0 bg-amber-500/30 blur-md rounded-full" />
+            <FlameIcon size={20} className="text-amber-500 relative" />
+          </div>
           <span className="font-black text-lg">Ember</span>
         </div>
-        <span className="text-amber-400 font-bold text-sm">{dayCount} days</span>
+        <div className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 rounded-full px-3 py-1.5">
+          <span className="text-amber-400 font-bold text-sm">{dayCount}</span>
+          <span className="text-amber-500/60 text-xs">days</span>
+        </div>
       </div>
 
-      <main className="flex-1 md:ml-60 pt-[60px] md:pt-0 pb-20 md:pb-0 min-h-screen">
-        <div className="max-w-3xl mx-auto px-4 md:px-10 py-6 md:py-10">
+      {/* Main Content */}
+      <main className="flex-1 md:ml-64 pt-[68px] md:pt-0 pb-24 md:pb-0 min-h-screen relative z-10">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 py-6 md:py-10">
           {children}
         </div>
       </main>
 
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/[0.06] grid grid-cols-4">
-        {NAV.map(({ to, Icon, label }) => (
-          <NavLink key={to} to={to}
-            className={({ isActive }) =>
-              `flex flex-col items-center py-3 gap-1 text-[10px] font-medium transition-colors
-              ${isActive ? 'text-amber-400' : 'text-stone-600'}`}>
-            {({ isActive }) => (
-              <><Icon size={20} className={isActive ? 'text-amber-400' : 'text-stone-600'} />{label}</>
-            )}
-          </NavLink>
-        ))}
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#060606]/90 backdrop-blur-xl border-t border-white/[0.04]">
+        <div className="grid grid-cols-4 px-2 py-1">
+          {NAV.map(({ to, Icon, label }) => (
+            <NavLink key={to} to={to}
+              className={({ isActive }) =>
+                `flex flex-col items-center py-3 gap-1 text-[10px] font-medium transition-all duration-200
+                ${isActive ? 'text-amber-400' : 'text-stone-600 active:text-stone-400'}`}>
+              {({ isActive }) => (
+                <>
+                  <div className={`p-1.5 rounded-xl transition-all ${isActive ? 'bg-amber-500/10' : ''}`}>
+                    <Icon size={20} className={isActive ? 'text-amber-400' : 'text-stone-500'} />
+                  </div>
+                  <span>{label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+        {/* Safe area for iPhone */}
+        <div className="h-[env(safe-area-inset-bottom)]" />
       </nav>
     </div>
   )
